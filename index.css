@@ -1,0 +1,233 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wii-blue: #4ec0ff;
+  --wii-gray: #e6e6e6;
+  --wii-text: #666666;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #1a1a1a;
+  font-family: "Segoe UI", "Roboto", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Retro 480p Container */
+#game-container {
+  width: 854px;
+  height: 480px;
+  background-color: white;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(0,0,0,0.8);
+  contain: strict;
+  position: relative;
+  /* Hardware acceleration */
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+/* Background animated grid for the "Room" */
+.wii-grid-bg {
+  background-image: radial-gradient(#aaa 1px, transparent 1px);
+  background-size: 30px 30px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0; }
+  to { background-position: 30px 30px; }
+}
+
+/* CRT Scanlines */
+.scanlines {
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0),
+    rgba(255,255,255,0) 50%,
+    rgba(0,0,0,0.05) 50%,
+    rgba(0,0,0,0.05)
+  );
+  background-size: 100% 4px;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* Film Grain / Noise Overlay */
+.noise-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Wii UI Elements */
+.gloss-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(255,255,255,0.1));
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  pointer-events: none;
+}
+
+/* Base styling for interactive buttons */
+.wii-btn {
+  background: linear-gradient(to bottom, #fcfcfc, #dcdcdc);
+  border: 2px solid #b8b8b8;
+  border-radius: 999px;
+  color: var(--wii-text);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.1);
+  cursor: none; 
+  will-change: transform;
+}
+
+.wii-btn.hovered {
+  border-color: var(--wii-blue);
+  color: var(--wii-blue);
+  box-shadow: 0 0 15px var(--wii-blue);
+  transform: scale(1.03);
+}
+
+.wii-btn:active, .wii-btn.active {
+  transform: scale(0.97);
+  background: #e0e0e0;
+}
+
+.wii-round-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+  will-change: transform;
+}
+
+.wii-round-btn.hovered {
+  border-color: var(--wii-blue);
+  color: var(--wii-blue);
+  transform: scale(1.1);
+}
+
+/* --- CHANNELS (Grid System) --- */
+.wii-channel-container {
+  display: flex;
+  gap: 16px;
+  padding: 0 40px;
+  align-items: center;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  height: 100%;
+  width: 100%;
+  /* Hide scrollbar */
+  scrollbar-width: none; 
+}
+.wii-channel-container::-webkit-scrollbar { 
+  display: none; 
+}
+
+.wii-channel {
+  flex-shrink: 0;
+  width: 220px;
+  height: 160px;
+  background: white;
+  border-radius: 20px;
+  border: 4px solid #e0e0e0;
+  box-shadow: 4px 4px 10px rgba(0,0,0,0.1);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wii-channel.hovered {
+  transform: scale(1.05);
+  border-color: #4ec0ff;
+  box-shadow: 0 0 25px rgba(78, 192, 255, 0.6);
+  z-index: 10;
+}
+
+.wii-channel.active {
+  transform: scale(0.95);
+}
+
+/* --- DISC LOADER --- */
+.wii-disc-loader {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #b0e0ff, #fff, #b0e0ff);
+  position: relative;
+  box-shadow: 0 0 10px rgba(78, 192, 255, 0.5);
+  animation: spin 1s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wii-disc-loader::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #000; /* Dark background of the screen */
+  border-radius: 50%;
+  border: 2px solid #ccc;
+}
+
+.wii-disc-loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, transparent 50%, rgba(255,255,255,0.8) 100%);
+  pointer-events: none;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s infinite;
+}
+
+.animate-ping-short {
+    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+    75%, 100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
